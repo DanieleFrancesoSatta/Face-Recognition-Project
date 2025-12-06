@@ -23,9 +23,9 @@ TRESHHOLD=0.5
 
 
 try:
-    with open("embeddings.json", "r") as f:
+    with open("Memory/embeddings.json", "r") as f:
         gallery = json.load(f)
-    with open("probe_embedding.json", "r") as f:
+    with open("Memory/probe_embedding.json", "r") as f:
         probe = json.load(f)
     print(f"file json loaded..:{len(gallery)} gallery embeddings e {len(probe)} probe embeddings ")    
 except Exception as e:
@@ -33,7 +33,7 @@ except Exception as e:
 
 distance_matrix = []
 cont=0
-with open("distance.json","r")as f:
+with open("Memory/distance.json","r")as f:
     try:
         loaded_distances = json.load(f)
     except json.decoder.JSONDecodeError as e:
@@ -49,7 +49,7 @@ with open("distance.json","r")as f:
                 cont+=1
         
         f.close()
-        with open("distance.json","w")as f:
+        with open("Memory/distance.json","w")as f:
             json.dump(distance_matrix, f, indent=4)
 
 print(f"{cont} comparisons done successfully")
@@ -61,7 +61,7 @@ y_true=[] #1 if the face is actually from the same pearson,0 if not
 distances=[] #distance from two faces (lower is better)
 y_pred=[] #1 if the system predicts are the same, 0 if not
 scores=[] # 1- dist (higher is better)
-with open("distance.json","r")as f:
+with open("Memory/distance.json","r")as f:
     file=json.load(f)
 
 for comparison in file:
@@ -182,7 +182,7 @@ axes[1,2].legend(loc='upper right')
 #---------------------------------------------------------------------------------------------
 
 #FNMR vs FMR
-with open("distance.json",'r') as f:
+with open("Memory/distance.json",'r') as f:
     loaded_distances=json.load(f)
 distances =[]
 for dis in loaded_distances:

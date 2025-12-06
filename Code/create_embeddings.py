@@ -41,8 +41,8 @@ def process_images(gallery_path):
     return embeddings
 
 if __name__=="__main__":
-    probe_embeddings_file_path ="probe_embedding.json"
-    dataset_embeddings_path="embeddings.json"
+    probe_embeddings_file_path ="Memory/probe_embedding.json"
+    dataset_embeddings_path="Memory/embeddings.json"
 
     
     if os.path.exists(dataset_embeddings_path) and os.path.getsize(dataset_embeddings_path) > 0:

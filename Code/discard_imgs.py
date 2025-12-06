@@ -7,7 +7,7 @@ from mtcnn import MTCNN
 from tqdm import tqdm
 import time
 from crop_and_rotate import main_c_r
-# Patch: forza verbose=0 in model.predict() per disattivare la progress bar
+
 import tensorflow as tf
 original_predict = tf.keras.Model.predict
 
