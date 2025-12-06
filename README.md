@@ -1,113 +1,149 @@
-🔒 Face Recognition System & Performance Analysis
+# 🔒 Face Recognition System & Performance Analysis
 
-Questo repository ospita un sistema completo di riconoscimento facciale sviluppato come progetto universitario per il corso di Digital Security.
+Questo repository ospita un sistema completo di riconoscimento facciale sviluppato come progetto universitario per il corso di **Digital Security**.
 
-Oltre all'implementazione della pipeline biometrica standard, il progetto si distingue per una profonda analisi delle prestazioni del sistema, valutando metriche critiche come FMR, FNMR ed EER attraverso test rigorosi su dataset "Gallery" e "Probe".
+Oltre all'implementazione della pipeline biometrica standard, il progetto include un'analisi avanzata delle prestazioni tramite metriche come **FMR**, **FNMR** ed **EER**, valutate su dataset separati *Gallery* e *Probe*.
 
+---
 
-🎯 Obiettivi del Progetto
+## 🎯 Obiettivi del Progetto
 
-Sistema End-to-End: Creare un sistema biometrico funzionante in grado di rilevare, allineare e riconoscere volti partendo da immagini grezze.
+* **Sistema End-to-End**: Creare un sistema biometrico in grado di rilevare, allineare e riconoscere volti partendo da immagini grezze.
+* **Ottimizzazione**: Utilizzare *multiprocessing* per velocizzare il processamento di dataset di grandi dimensioni.
+* **Analisi Metrica**: Generare grafici e statistiche avanzate (ROC, CMC, EER) per valutare l'affidabilità del sistema al variare delle soglie di decisione.
 
-Ottimizzazione: Implementare il multiprocessing per gestire grandi moli di dati e ridurre drasticamente i tempi di esecuzione.
+---
 
-Analisi Metrica: Generare grafici e statistiche avanzate per valutare l'affidabilità del sistema (es. curve CMC, EER) al variare delle soglie di distanza.
+## 🛠 Tecnologie Utilizzate
 
-🛠 Tecnologie Utilizzate
+Il progetto utilizza Python e librerie specializzate per Computer Vision e analisi dei dati:
 
-Il progetto è sviluppato in Python e integra diverse librerie specializzate per la Computer Vision e l'analisi dati:
+* **MTCNN** – rete neurale in cascata per il Face Detection e l'estrazione dei landmarks facciali.
+* **face_recognition** – libreria state-of-the-art per l’estrazione dei **128-D embeddings** e la misura della similarità.
+* **OpenCV (cv2)** – caricamento, manipolazione ed elaborazione immagini.
+* **NumPy** – operazioni vettoriali e matriciali.
+* **Multiprocessing** – parallelizzazione delle operazioni CPU-intensive.
 
--MTCNN (Multi-task Cascaded Convolutional Networks): Utilizzata per un rilevamento dei volti (Face Detection) robusto e preciso, superiore ai metodi tradizionali basati su Haar Cascades.
+---
 
--Face_recognition: Libreria stato dell'arte per l'estrazione delle feature (vettori di embedding a 128 dimensioni) e il calcolo delle similarità.
+## ⚙️ Pipeline di Riconoscimento
 
--OpenCV (cv2): Per la manipolazione, il caricamento e il pre-processing delle immagini.
+La pipeline segue una struttura a blocchi (*cascaded processing*):
 
--NumPy: Per operazioni matriciali efficienti e la gestione dei dati vettoriali.
+### 1. Face Detection & Alignment (MTCNN)
 
--Multiprocessing: Modulo nativo di Python utilizzato per parallelizzare le operazioni CPU-intensive.
+L'immagine viene analizzata tramite 3 reti neurali:
 
-⚙️ Pipeline di Riconoscimento
+* **P-Net (Proposal Network)** — genera regioni candidate a contenere un volto.
+* **R-Net (Refinement Network)** — elimina falsi positivi e raffina i bounding box.
+* **O-Net (Output Network)** — produce bounding box definitivi e landmarks (occhi, naso, bocca).
 
-Il flusso di lavoro segue un approccio a stadi successivi ("Cascaded Structure"):
+Questi landmarks vengono utilizzati per **cropping** e **rotazione** del volto per ottenere immagini allineate.
 
-Face Detection & Alignment (MTCNN):
-L'immagine attraversa tre reti neurali in cascata per raffinare progressivamente la rilevazione:
+---
 
-PNet (Proposal Network): Scansiona l'immagine a varie scale per generare finestre candidate.
+### 2. Preprocessing
 
-RNet (Refinement Network): Filtra le proposte scartando i falsi positivi.
+* Ritaglio dell’area facciale
+* Rotazione basata sugli occhi
+* Ridimensionamento
+* Normalizzazione del formato dell’immagine
 
-ONet (Output Network): Localizza con precisione i punti chiave del volto (occhi, naso, bocca) per l'allineamento.
+---
 
-Preprocessing: Esecuzione di ritaglio (cropping) e rotazione basata sulla posizione degli occhi per normalizzare l'input visivo.
+### 3. Feature Extraction
 
-Feature Extraction: Generazione degli embeddings (vettori numerici univoci) per ogni volto nella "Gallery" (soggetti noti) e nella "Probe" (soggetti da testare).
+Generazione dei **128-D embeddings** per ogni volto contenuto:
 
-Matching: Calcolo della Distanza Euclidea tra i vettori per determinare la similarità e identificare il soggetto.
+* nella **Gallery** (identità note)
+* nella **Probe** (immagini di test)
 
-📊 Analisi delle Performance
+---
 
-Una parte fondamentale del progetto è l'analisi quantitativa dell'accuratezza del sistema, documentata tramite notebook Jupyter:
+### 4. Matching
 
-Metriche Chiave
+Calcolo della **distanza euclidea** tra il vettore di una probe e tutti i vettori della gallery.
 
--FMR (False Match Rate): La frequenza con cui il sistema accetta erroneamente un impostore.
+Distanze minori indicano maggiore similarità.
 
--FNMR (False Non-Match Rate): La frequenza con cui il sistema rifiuta erroneamente un utente legittimo.
+---
 
--EER (Equal Error Rate): Il punto di equilibrio in cui FMR e FNMR si intersecano. Un EER più basso indica prestazioni migliori del sistema.
+## 📊 Analisi delle Performance
 
-Grafici Generati
+L’analisi delle performance viene eseguita tramite un **Jupyter Notebook** dedicato.
 
--Curve FMR vs FNMR: Analisi del trade-off tra sicurezza e usabilità al variare della soglia (threshold).
+### Metriche Chiave
 
--Curva CMC (Cumulative Match Characteristic): Valuta la capacità di identificazione (Rank-1, Rank-k accuracy), mostrando la probabilità che il soggetto corretto appaia nei primi k risultati.
+* **FMR — False Match Rate**: frequenza con cui il sistema accetta erroneamente un impostore.
+* **FNMR — False Non-Match Rate**: frequenza con cui il sistema rifiuta un utente legittimo.
+* **EER — Equal Error Rate**: punto in cui FMR e FNMR si intersecano (più basso → più preciso).
 
+---
 
+### Grafici Generati
 
-📂 Struttura del Repository
+* **FMR vs FNMR Curve** — analisi della soglia e del compromesso tra sicurezza e usabilità.
+* **CMC Curve (Cumulative Match Characteristic)** — valutazione Rank-k accuracy.
 
+---
+
+## 📂 Struttura del Repository
+
+```
 ├── Code/                       # Script Python modulari
-│   ├── crop_and_rotate.py      # Implementazione MTCNN per pre-processing
-│   ├── create_embeddings.py    # Generazione vettori con face_recognition
-│   ├── compare.py              # Logica di matching e calcolo distanze
-│   └── discard_imgs.py         # Pulizia del dataset
-├── Gallery/                    # Dataset soggetti noti (Raw Images)
-├── Probe/                      # Dataset per test di riconoscimento (Raw Images)
-├── imgs_cropped_and_aligned/   # Immagini processate pronte per l'analisi
-├── Memory/                       # Script Python modulari
-│   ├── embeddings.json             # Database vettoriale serializzato (Gallery)
-│   ├── probe_embedding.json        # Database vettoriale serializzato (Probe)
-│   ├── distance.json               # Output grezzo delle comparazioni
-├── test..ipynb                 # Notebook Jupyter per generazione grafici e demo
+│   ├── crop_and_rotate.py      # Pre-processing con MTCNN
+│   ├── create_embeddings.py    # Generazione embeddings
+│   ├── compare.py              # Matching e calcolo distanze
+│   └── discard_imgs.py         # Pulizia dataset
+│
+├── Gallery/                    # Dataset soggetti noti (raw images)
+├── Probe/                      # Dataset per test (raw images)
+├── imgs_cropped_and_aligned/   # Immagini preprocessate
+│
+├── Memory/
+│   ├── embeddings.json         # Embeddings della gallery
+│   ├── probe_embedding.json    # Embeddings della probe
+│   └── distance.json           # Tutte le comparazioni
+│
+├── test.ipynb                  # Notebook per demo e grafici
+└── README.md
+```
 
+---
 
- Installazione e Utilizzo
+## 🧩 Installazione e Utilizzo
 
-Clona il repository e installa le dipendenze:
+### 1. Clona il repository
 
-git clone [https://github.com/tuo-username/face-recognition.git](https://github.com/tuo-username/face-recognition.git)
-cd face-recognition
+```
+git clone https://github.com/tuo-username/Face-Recognition.git
+cd Face-Recognition
+```
+
+### 2. Installa le dipendenze
+
+```
 pip install -r requirements.txt
+```
 
+### 3. Esegui la pipeline completa
 
-Esegui la pipeline:
-Seguire l'ordine degli script nella cartella Code/ per riprodurre l'intero processo:
+```
+python Code/crop_and_rotate.py      # Step 1: Preprocessing
+python Code/create_embeddings.py    # Step 2: Feature Extraction
+python Code/compare.py              # Step 3: Matching
+```
 
-python Code/crop_and_rotate.py    # Step 1: Preprocessing
-python Code/create_embeddings.py  # Step 2: Feature Extraction
-python Code/compare.py            # Step 3: Matching
+### 4. Visualizza i risultati
 
+```
+jupyter notebook test.ipynb
+```
 
-Visualizza i Risultati:
-Avviare il notebook per vedere i grafici delle performance:
+---
 
-jupyter notebook test..ipynb
+## 👨‍💻 Autore
 
-
-👨‍💻 Autore
-
-Daniele Francesco Satta
-
-Progetto accademico - Corso di Digital Security
+**Daniele Francesco Satta**
+Progetto accademico — Corso di Digital Security
+Università degli Studi di Sassari (UNISS)
